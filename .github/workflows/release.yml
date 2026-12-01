@@ -48,17 +48,10 @@ jobs:
       - run: npm run check
       - run: npm run package
 
-      - name: Generate SHA256 checksum
-        env:
-          VSIX: ${{ steps.meta.outputs.vsix }}
-        run: sha256sum "$VSIX" > SHA256SUMS.txt
-
       - uses: actions/upload-artifact@v7
         with:
           name: release-assets
-          path: |
-            ${{ steps.meta.outputs.vsix }}
-            SHA256SUMS.txt
+          path: ${{ steps.meta.outputs.vsix }}
           if-no-files-found: error
 
   github-release:
@@ -77,9 +70,9 @@ jobs:
           VSIX: ${{ needs.build.outputs.vsix }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$VSIX" SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" "$VSIX" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$VSIX" SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" "$VSIX" \
               --title "$GITHUB_REF_NAME" \
               --generate-notes
           fi
